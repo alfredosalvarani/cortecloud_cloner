@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Dados locais, snapshots de projetos e credenciais
+data/
+*.har
+network_debug.json
+modules_trace.json
+material_mappings.json
+captured_services.json
+credentials.enc
+
+# Sistema operacional / IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Build e instaladores gerados
+build/
+dist/
+Output/

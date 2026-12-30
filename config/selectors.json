@@ -1,0 +1,172 @@
+{
+  "_comentario": "Configuração de URLs, seletores e padrões de API do CorteCloud Web (marceneiro.cortecloud.com.br).",
+  "urls": {
+    "login": "https://cortecloud.com.br/",
+    "home": "https://marceneiro.cortecloud.com.br/",
+    "services": "https://marceneiro.cortecloud.com.br/#/plans",
+    "service_view": "https://marceneiro.cortecloud.com.br/#/plans/{id}/view",
+    "new_service": "https://marceneiro.cortecloud.com.br/#/plans",
+    "company_boards": "https://next.cortecloud.com.br/api/core/boards/companies/{company_id}",
+    "company_edges": "https://next.cortecloud.com.br/api/core/edges/companies/{company_id}",
+    "service_detail": "https://api.cortecloud.com.br/api-servicos-carpenter/services/{id}"
+  },
+  "login": {
+    "email_input": [
+      "input[type='email']",
+      "input[name='email']",
+      "input[placeholder*='mail' i]",
+      "input[placeholder*='usuário' i]"
+    ],
+    "password_input": [
+      "input[type='password']",
+      "input[name='password']",
+      "input[placeholder*='senha' i]"
+    ],
+    "submit_button": [
+      "button[type='submit']",
+      "button:has-text('Entrar')",
+      "button:has-text('Login')",
+      "button:has-text('Acessar')"
+    ],
+    "logged_in_indicators": [
+      "text=Meus serviços",
+      "button:has-text('Novo serviço')",
+      "a:has-text('Centrais')",
+      "text=Serviços",
+      "text=Sair",
+      "[data-testid='user-menu']"
+    ]
+  },
+  "modals": {
+    "dismiss_buttons": [
+      "button:has-text('Detalhes do pedido')",
+      ".modal button.close",
+      "[role='dialog'] button[aria-label*='fechar' i]",
+      "[role='dialog'] button[aria-label*='close' i]",
+      "button[aria-label='Close']",
+      "button:has-text('×')",
+      ".v-dialog button.close",
+      ".ant-modal-close",
+      "button:has-text('Não mostrar novamente')",
+      "button[title*='fechar' i]",
+      "button[title*='close' i]",
+      "div:has-text('Modifique seu Plano de Corte') button:has-text('×')",
+      "div:has-text('Modifique seu Plano de Corte') button.close",
+      "button:has-text('✕')"
+    ]
+  },
+  "navigation": {
+    "central_selector_button": [
+      "button:has-text('Central')",
+      "[data-testid='central-switcher']",
+      "button[aria-label*='central' i]"
+    ],
+    "new_service_button": [
+      "button:has-text('Novo serviço')",
+      "a:has-text('Novo serviço')",
+      "button:has-text('+ Novo serviço')"
+    ],
+    "view_project_button": [
+      "button:has-text('Ver projeto')",
+      "a:has-text('Ver projeto')"
+    ],
+    "modules_service_option": [
+      "button:has-text('Serviço com módulos')",
+      "button:has-text('Serviço com Módulos')",
+      "div:has-text('Serviço com módulos')",
+      "a:has-text('Módulos')"
+    ],
+    "quick_service_option": [
+      "button:has-text('Serviço completo')",
+      "button:has-text('Serviço rápido')",
+      "div:has-text('Serviço rápido')"
+    ],
+    "import_pieces_button": [
+      "button:has-text('Importar peças')",
+      "button:has-text('Importar')"
+    ],
+    "paste_excel_option": [
+      "button:has-text('Colar do Excel')",
+      "li:has-text('Colar do Excel')",
+      "div:has-text('Colar do Excel')"
+    ]
+  },
+  "api_patterns": {
+    "centrals_exact": [
+      "api-servicos-carpenter/users/companies"
+    ],
+    "services_exact": [
+      "api-servicos-carpenter/services/list"
+    ],
+    "centrals": [
+      "users/companies",
+      "centrals",
+      "central",
+      "stores",
+      "store",
+      "companies",
+      "company",
+      "centrais",
+      "lojas",
+      "service_centers",
+      "service-centers",
+      "partner",
+      "providers",
+      "vinculo"
+    ],
+    "projects": [
+      "services/list",
+      "plans",
+      "plan",
+      "orders",
+      "order",
+      "budgets",
+      "orcamento",
+      "projects",
+      "project",
+      "servicos",
+      "services",
+      "jobs",
+      "quotes"
+    ],
+    "modules": [
+      "modules",
+      "modulos",
+      "module",
+      "hellomob",
+      "furniture",
+      "blueprint",
+      "design",
+      "editor",
+      "3d"
+    ],
+    "materials": [
+      "materials",
+      "panels",
+      "tapes",
+      "components",
+      "chapas",
+      "fitas",
+      "materiais",
+      "boards",
+      "edges"
+    ],
+    "ignore_debug": [
+      "vw_companies_with_skills",
+      "estados-cidades.json",
+      "posthog.com",
+      "youtube-nocookie.com",
+      "jnn-pa.googleapis.com",
+      "app-marceneiros.json",
+      "analytics.google.com",
+      "adtrafficquality.google",
+      "/api/core/boards/companies/"
+    ],
+    "boards_exact": [
+      "/api/core/boards/companies/"
+    ],
+    "edges_exact": [
+      "/api/core/edges/companies/"
+    ]
+  }
+}

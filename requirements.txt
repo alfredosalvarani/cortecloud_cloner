@@ -1,0 +1,5 @@
+playwright>=1.48.0
+rapidfuzz>=3.9.0
+customtkinter>=5.2.2
+rich>=13.8.0
+python-dotenv>=1.0.1
