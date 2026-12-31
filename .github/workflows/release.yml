@@ -33,6 +33,13 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements.txt pyinstaller
 
+      - name: Instalar Chromium para o pacote
+        shell: pwsh
+        run: |
+          $env:PLAYWRIGHT_BROWSERS_PATH = "0"
+          python -m playwright install chromium
+          if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar Chromium para o pacote." }
+
       - name: Executar testes unitários
         run: python -m unittest discover -s tests -v
 
@@ -47,12 +54,29 @@ jobs:
       - name: Gerar executável com PyInstaller
         run: pyinstaller --clean --noconfirm cortecloud_cloner.spec
 
+      - name: Validar Chromium no executável
+        shell: pwsh
+        run: |
+          $exe = Join-Path $PWD "dist\CorteCloudCloner\CorteCloudCloner.exe"
+          & $exe --playwright-smoke-test
+          if ($LASTEXITCODE -ne 0) { throw "Chromium falhou no executável congelado." }
+
       - name: Gerar pacote portátil (.zip)
         shell: pwsh
         run: |
           $ver = "${{ steps.version.outputs.app_version }}"
           New-Item -ItemType Directory -Force -Path dist/release | Out-Null
           Compress-Archive -Path "dist/CorteCloudCloner/*" -DestinationPath "dist/release/CorteCloudCloner-Windows-Portable-v$ver.zip" -Force
+
+      - name: Validar Chromium no ZIP portátil
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.version.outputs.app_version }}"
+          $archive = "dist/release/CorteCloudCloner-Windows-Portable-v$ver.zip"
+          $extract = Join-Path $env:RUNNER_TEMP "CorteCloudCloner-Portable-SmokeTest"
+          Expand-Archive -LiteralPath $archive -DestinationPath $extract -Force
+          & (Join-Path $extract "CorteCloudCloner.exe") --playwright-smoke-test
+          if ($LASTEXITCODE -ne 0) { throw "Chromium falhou no ZIP portátil extraído." }
 
       - name: Instalar Inno Setup e gerar instalador (.exe)
         shell: pwsh
@@ -61,7 +85,19 @@ jobs:
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           $ver = "${{ steps.version.outputs.app_version }}"
           & $iscc "/DMyAppVersion=$ver" "installer/cortecloud_cloner.iss"
+          if ($LASTEXITCODE -ne 0) { throw "Falha ao compilar o instalador Inno Setup." }
           Copy-Item "dist/installer/CorteCloudCloner-Setup-$ver.exe" "dist/release/" -Force
+
+      - name: Validar Chromium no instalador instalado
+        shell: pwsh
+        run: |
+          $ver = "${{ steps.version.outputs.app_version }}"
+          $setup = Join-Path $PWD "dist\release\CorteCloudCloner-Setup-$ver.exe"
+          $installDir = Join-Path $env:RUNNER_TEMP "CorteCloudCloner-Installer-SmokeTest"
+          & $setup /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- "/DIR=$installDir"
+          if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar o pacote de teste." }
+          & (Join-Path $installDir "CorteCloudCloner.exe") --playwright-smoke-test
+          if ($LASTEXITCODE -ne 0) { throw "Chromium falhou no aplicativo instalado." }
 
       - name: Salvar artefatos do build
         uses: actions/upload-artifact@v4

@@ -18,6 +18,20 @@ def _configurar_icone_barra_tarefas_windows() -> None:
             pass
 
 
+def _testar_playwright() -> None:
+    from playwright.sync_api import sync_playwright
+
+    with sync_playwright() as playwright:
+        browser = playwright.chromium.launch(headless=True)
+        try:
+            page = browser.new_page()
+            page.set_content("<title>CorteCloud Cloner</title>")
+            if page.title() != "CorteCloud Cloner" or page.evaluate("1 + 1") != 2:
+                raise RuntimeError("O teste do Chromium não foi concluído.")
+        finally:
+            browser.close()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(
         description="Clonador inteligente de projetos entre centrais do CorteCloud."
@@ -42,9 +56,21 @@ def main() -> None:
         action="store_true",
         help="Exibe o navegador Playwright, ativa logs de rede e habilita o botão 'Salvar Debug Rede'.",
     )
+    parser.add_argument(
+        "--playwright-smoke-test",
+        action="store_true",
+        help="Abre o Chromium em modo headless para validar a instalação.",
+    )
     args = parser.parse_args()
 
-    if args.cli:
+    if args.playwright_smoke_test:
+        try:
+            _testar_playwright()
+        except Exception as error:
+            if sys.stderr is not None:
+                print(f"Falha no teste do Chromium: {error}", file=sys.stderr)
+            raise SystemExit(1) from error
+    elif args.cli:
         from src.cli import executar_cli
 
         executar_cli(demo=args.demo, debug=args.debug)

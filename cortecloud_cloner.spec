@@ -1,4 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
+from pathlib import Path
+
+import playwright
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
 
 datas = [
@@ -6,6 +9,16 @@ datas = [
     ("config", "config"),
 ]
 datas += collect_data_files("customtkinter")
+
+playwright_browsers = (
+    Path(playwright.__file__).parent / "driver" / "package" / ".local-browsers"
+)
+if not playwright_browsers.is_dir():
+    raise FileNotFoundError(
+        f"Chromium Playwright não encontrado em {playwright_browsers}. "
+        "Defina PLAYWRIGHT_BROWSERS_PATH=0 e execute `python -m playwright install chromium` antes do build."
+    )
+datas.append((str(playwright_browsers), "playwright/driver/package/.local-browsers"))
 
 hiddenimports = [
     "PIL._tkinter_finder",

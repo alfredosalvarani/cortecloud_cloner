@@ -5,18 +5,27 @@ echo   CorteCloud Cloner - Build Windows (.exe)
 echo ============================================
 
 if not exist ".venv\Scripts\python.exe" (
-    echo [1/4] Criando ambiente virtual...
+    echo [1/5] Criando ambiente virtual...
     python -m venv .venv
 )
 
 call .venv\Scripts\activate.bat
-echo [2/4] Instalando dependencias e PyInstaller...
+echo [2/5] Instalando dependencias e PyInstaller...
 pip install -r requirements.txt pyinstaller
+if errorlevel 1 exit /b 1
 
-echo [3/4] Gerando executavel com PyInstaller...
+echo [3/5] Baixando Chromium para incluir no pacote...
+set "PLAYWRIGHT_BROWSERS_PATH=0"
+python -m playwright install chromium
+if errorlevel 1 exit /b 1
+
+echo [4/5] Gerando executavel com PyInstaller...
 pyinstaller --clean --noconfirm cortecloud_cloner.spec
+if errorlevel 1 exit /b 1
+dist\CorteCloudCloner\CorteCloudCloner.exe --playwright-smoke-test
+if errorlevel 1 exit /b 1
 
-echo [4/4] Gerando instalador (Inno Setup)...
+echo [5/5] Gerando instalador (Inno Setup)...
 set "ISCC=C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
 if exist "%ISCC%" (
     for /f "delims=" %%v in ('python -c "from src import __version__; print(__version__)"') do set "APP_VER=%%v"

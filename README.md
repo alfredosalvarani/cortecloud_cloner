@@ -37,7 +37,7 @@ Ferramenta desktop (Python + CustomTkinter + Playwright) para **clonar projetos 
 - **Visualizar ambiente (malhas 3D e miniaturas):**
   - O ambiente (`cozinha`, etc.) e os módulos são clonados corretamente, porém o HelloMob Web exibe os módulos no **Visualizar ambiente** a partir das malhas compiladas (`.hash.zip` em `hellomob-hash/{id}/{uuid}.hash.zip`) e miniaturas (`.png`). Até que cada módulo seja aberto e salvo uma vez na nova central (ou que a cópia/recompilação de `.hash.zip` seja implementada), eles aparecem com ícone de ampulheta nessa tela.
 - **Empacotamento executável (`.exe`):**
-  - Atualmente executado via Python; geração de executável Windows via PyInstaller é um próximo passo planejado.
+  - Instalador e versão portátil para Windows incluem Playwright e os navegadores Chromium necessários.
 - **Modo CLI (`--cli`):**
   - Existe a estrutura básica de linha de comando, mas o fluxo completo mais testado é a interface gráfica (GUI).
 
@@ -50,7 +50,7 @@ Na aba **Releases** do repositório no GitHub, baixe uma das opções geradas au
 - **`CorteCloudCloner-Setup-<versão>.exe`** — instalador Windows completo (cria atalho no Menu Iniciar, opção de atalho na Área de Trabalho e desinstalador).
 - **`CorteCloudCloner-Windows-Portable-v<versão>.zip`** — versão portátil (basta extrair e executar `CorteCloudCloner.exe`).
 
-> Na primeira execução em um PC sem Playwright/Chromium instalado, pode ser necessário instalar o navegador Chromium uma única vez (`playwright install chromium`).
+> O instalador e o ZIP portátil já incluem Chromium, inclusive o headless shell usado pelo Playwright. Não é necessário instalar Python ou baixar o navegador separadamente.
 
 ### Gerar o instalador localmente (Windows)
 ```bat
