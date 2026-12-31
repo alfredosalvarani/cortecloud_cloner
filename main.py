@@ -35,6 +35,13 @@ def _testar_playwright() -> None:
 
 
 def main() -> None:
+    smoke_log = os.environ.get("CORTECLOUD_SMOKE_TEST_LOG")
+    if smoke_log:
+        Path(smoke_log).write_text(
+            f"Application arguments: {sys.argv!r}\n",
+            encoding="utf-8",
+        )
+
     parser = argparse.ArgumentParser(
         description="Clonador inteligente de projetos entre centrais do CorteCloud."
     )
@@ -66,9 +73,9 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.playwright_smoke_test:
-        smoke_log = os.environ.get("CORTECLOUD_SMOKE_TEST_LOG")
         if smoke_log:
-            Path(smoke_log).write_text("Playwright smoke test started.\n", encoding="utf-8")
+            with Path(smoke_log).open("a", encoding="utf-8") as smoke_file:
+                smoke_file.write("Playwright smoke test started.\n")
         try:
             _testar_playwright()
         except Exception as error:
