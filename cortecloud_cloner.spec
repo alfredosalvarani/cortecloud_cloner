@@ -1,5 +1,6 @@
 # -*- mode: python ; coding: utf-8 -*-
 from pathlib import Path
+import os
 
 import playwright
 from PyInstaller.utils.hooks import collect_data_files, collect_submodules
@@ -19,6 +20,7 @@ if not playwright_browsers.is_dir():
         "Defina PLAYWRIGHT_BROWSERS_PATH=0 e execute `python -m playwright install chromium` antes do build."
     )
 datas.append((str(playwright_browsers), "playwright/driver/package/.local-browsers"))
+console_mode = os.environ.get("CORTECLOUD_CONSOLE_BUILD") == "1"
 
 hiddenimports = [
     "PIL._tkinter_finder",
@@ -52,7 +54,7 @@ exe = EXE(
     bootloader_ignore_signals=False,
     strip=False,
     upx=True,
-    console=False,
+    console=console_mode,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,

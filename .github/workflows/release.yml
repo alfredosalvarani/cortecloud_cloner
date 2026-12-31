@@ -64,7 +64,15 @@ jobs:
           & $exe --playwright-smoke-test
           if ($LASTEXITCODE -ne 0) {
             if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
-            throw "Chromium falhou no executável congelado."
+            $env:CORTECLOUD_CONSOLE_BUILD = "1"
+            $diagnosticDist = Join-Path $PWD "dist\playwright-diagnostics"
+            $diagnosticWork = Join-Path $PWD "build\playwright-diagnostics"
+            pyinstaller --clean --noconfirm --distpath $diagnosticDist --workpath $diagnosticWork cortecloud_cloner.spec
+            if ($LASTEXITCODE -ne 0) { throw "Falha ao criar o executável de diagnóstico." }
+            $diagnosticExe = Join-Path $diagnosticDist "CorteCloudCloner\CorteCloudCloner.exe"
+            & $diagnosticExe --playwright-smoke-test
+            $diagnosticExitCode = $LASTEXITCODE
+            throw "Chromium falhou no executável congelado (diagnóstico: $diagnosticExitCode)."
           }
 
       - name: Gerar pacote portátil (.zip)
