@@ -21,6 +21,7 @@ if not playwright_browsers.is_dir():
     )
 datas.append((str(playwright_browsers), "playwright/driver/package/.local-browsers"))
 console_mode = os.environ.get("CORTECLOUD_CONSOLE_BUILD") == "1"
+application_name = "CorteCloudCloner-SmokeTest" if console_mode else "CorteCloudCloner"
 
 hiddenimports = [
     "PIL._tkinter_finder",
@@ -49,7 +50,7 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name="CorteCloudCloner",
+    name=application_name,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
@@ -70,5 +71,5 @@ coll = COLLECT(
     strip=False,
     upx=True,
     upx_exclude=[],
-    name="CorteCloudCloner",
+    name=application_name,
 )

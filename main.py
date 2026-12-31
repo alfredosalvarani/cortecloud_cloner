@@ -3,9 +3,7 @@ from __future__ import annotations
 
 import argparse
 import ctypes
-import os
 import sys
-from pathlib import Path
 
 from src import __version__
 
@@ -35,13 +33,6 @@ def _testar_playwright() -> None:
 
 
 def main() -> None:
-    smoke_log = os.environ.get("CORTECLOUD_SMOKE_TEST_LOG")
-    if smoke_log:
-        Path(smoke_log).write_text(
-            f"Application arguments: {sys.argv!r}\n",
-            encoding="utf-8",
-        )
-
     parser = argparse.ArgumentParser(
         description="Clonador inteligente de projetos entre centrais do CorteCloud."
     )
@@ -73,17 +64,9 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.playwright_smoke_test:
-        if smoke_log:
-            with Path(smoke_log).open("a", encoding="utf-8") as smoke_file:
-                smoke_file.write("Playwright smoke test started.\n")
         try:
             _testar_playwright()
         except Exception as error:
-            if smoke_log:
-                Path(smoke_log).write_text(
-                    f"{type(error).__name__}: {error}\n",
-                    encoding="utf-8",
-                )
             if sys.stderr is not None:
                 print(f"Falha no teste do Chromium: {error}", file=sys.stderr)
             raise SystemExit(1) from error

@@ -54,26 +54,25 @@ jobs:
       - name: Gerar executável com PyInstaller
         run: pyinstaller --clean --noconfirm cortecloud_cloner.spec
 
+      - name: Gerar executável de smoke test
+        shell: pwsh
+        run: |
+          $env:CORTECLOUD_CONSOLE_BUILD = "1"
+          $diagnosticDist = Join-Path $PWD "dist\playwright-smoke"
+          $diagnosticWork = Join-Path $PWD "build\playwright-smoke"
+          pyinstaller --clean --noconfirm --distpath $diagnosticDist --workpath $diagnosticWork cortecloud_cloner.spec
+          if ($LASTEXITCODE -ne 0) { throw "Falha ao criar o executável de smoke test." }
+
       - name: Validar Chromium no executável
         shell: pwsh
         run: |
-          $exe = Join-Path $PWD "dist\CorteCloudCloner\CorteCloudCloner.exe"
-          $log = Join-Path $env:RUNNER_TEMP "playwright-dist-smoke.log"
-          Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
-          $env:CORTECLOUD_SMOKE_TEST_LOG = $log
-          & $exe --playwright-smoke-test
-          if ($LASTEXITCODE -ne 0) {
-            if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
-            $env:CORTECLOUD_CONSOLE_BUILD = "1"
-            $diagnosticDist = Join-Path $PWD "dist\playwright-diagnostics"
-            $diagnosticWork = Join-Path $PWD "build\playwright-diagnostics"
-            pyinstaller --clean --noconfirm --distpath $diagnosticDist --workpath $diagnosticWork cortecloud_cloner.spec
-            if ($LASTEXITCODE -ne 0) { throw "Falha ao criar o executável de diagnóstico." }
-            $diagnosticExe = Join-Path $diagnosticDist "CorteCloudCloner\CorteCloudCloner.exe"
-            & $diagnosticExe --playwright-smoke-test
-            $diagnosticExitCode = $LASTEXITCODE
-            throw "Chromium falhou no executável congelado (diagnóstico: $diagnosticExitCode)."
-          }
+          $smokeExe = Join-Path $PWD "dist\playwright-smoke\CorteCloudCloner-SmokeTest\CorteCloudCloner-SmokeTest.exe"
+          $target = Join-Path $PWD "dist\CorteCloudCloner\CorteCloudCloner-SmokeTest.exe"
+          Copy-Item -LiteralPath $smokeExe -Destination $target -Force
+          & $target --playwright-smoke-test
+          $exitCode = $LASTEXITCODE
+          Remove-Item -LiteralPath $target -Force
+          if ($exitCode -ne 0) { throw "Chromium falhou no executável congelado." }
 
       - name: Gerar pacote portátil (.zip)
         shell: pwsh
@@ -88,15 +87,14 @@ jobs:
           $ver = "${{ steps.version.outputs.app_version }}"
           $archive = "dist/release/CorteCloudCloner-Windows-Portable-v$ver.zip"
           $extract = Join-Path $env:RUNNER_TEMP "CorteCloudCloner-Portable-SmokeTest"
-          $log = Join-Path $env:RUNNER_TEMP "playwright-portable-smoke.log"
-          Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
           Expand-Archive -LiteralPath $archive -DestinationPath $extract -Force
-          $env:CORTECLOUD_SMOKE_TEST_LOG = $log
-          & (Join-Path $extract "CorteCloudCloner.exe") --playwright-smoke-test
-          if ($LASTEXITCODE -ne 0) {
-            if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
-            throw "Chromium falhou no ZIP portátil extraído."
-          }
+          $smokeExe = Join-Path $PWD "dist\playwright-smoke\CorteCloudCloner-SmokeTest\CorteCloudCloner-SmokeTest.exe"
+          $target = Join-Path $extract "CorteCloudCloner-SmokeTest.exe"
+          Copy-Item -LiteralPath $smokeExe -Destination $target -Force
+          & $target --playwright-smoke-test
+          $exitCode = $LASTEXITCODE
+          Remove-Item -LiteralPath $target -Force
+          if ($exitCode -ne 0) { throw "Chromium falhou no ZIP portátil extraído." }
 
       - name: Instalar Inno Setup e gerar instalador (.exe)
         shell: pwsh
@@ -114,16 +112,15 @@ jobs:
           $ver = "${{ steps.version.outputs.app_version }}"
           $setup = Join-Path $PWD "dist\release\CorteCloudCloner-Setup-$ver.exe"
           $installDir = Join-Path $env:RUNNER_TEMP "CorteCloudCloner-Installer-SmokeTest"
-          $log = Join-Path $env:RUNNER_TEMP "playwright-installed-smoke.log"
-          Remove-Item -LiteralPath $log -Force -ErrorAction SilentlyContinue
           & $setup /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- "/DIR=$installDir"
           if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar o pacote de teste." }
-          $env:CORTECLOUD_SMOKE_TEST_LOG = $log
-          & (Join-Path $installDir "CorteCloudCloner.exe") --playwright-smoke-test
-          if ($LASTEXITCODE -ne 0) {
-            if (Test-Path -LiteralPath $log) { Get-Content -LiteralPath $log }
-            throw "Chromium falhou no aplicativo instalado."
-          }
+          $smokeExe = Join-Path $PWD "dist\playwright-smoke\CorteCloudCloner-SmokeTest\CorteCloudCloner-SmokeTest.exe"
+          $target = Join-Path $installDir "CorteCloudCloner-SmokeTest.exe"
+          Copy-Item -LiteralPath $smokeExe -Destination $target -Force
+          & $target --playwright-smoke-test
+          $exitCode = $LASTEXITCODE
+          Remove-Item -LiteralPath $target -Force
+          if ($exitCode -ne 0) { throw "Chromium falhou no aplicativo instalado." }
 
       - name: Salvar artefatos do build
         uses: actions/upload-artifact@v4
