@@ -112,8 +112,13 @@ jobs:
           $ver = "${{ steps.version.outputs.app_version }}"
           $setup = Join-Path $PWD "dist\release\CorteCloudCloner-Setup-$ver.exe"
           $installDir = Join-Path $env:RUNNER_TEMP "CorteCloudCloner-Installer-SmokeTest"
-          & $setup /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- "/DIR=$installDir"
-          if ($LASTEXITCODE -ne 0) { throw "Falha ao instalar o pacote de teste." }
+          $installLog = Join-Path $env:RUNNER_TEMP "CorteCloudCloner-Setup-SmokeTest.log"
+          & $setup /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- "/DIR=$installDir" "/LOG=$installLog"
+          $installExitCode = $LASTEXITCODE
+          if ($installExitCode -ne 0) {
+            if (Test-Path -LiteralPath $installLog) { Get-Content -LiteralPath $installLog -Tail 80 }
+            throw "Falha ao instalar o pacote de teste (código $installExitCode)."
+          }
           $smokeExe = Join-Path $PWD "dist\playwright-smoke\CorteCloudCloner-SmokeTest\CorteCloudCloner-SmokeTest.exe"
           $target = Join-Path $installDir "CorteCloudCloner-SmokeTest.exe"
           Copy-Item -LiteralPath $smokeExe -Destination $target -Force
