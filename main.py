@@ -66,17 +66,19 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.playwright_smoke_test:
+        smoke_log = os.environ.get("CORTECLOUD_SMOKE_TEST_LOG")
+        if smoke_log:
+            Path(smoke_log).write_text("Playwright smoke test started.\n", encoding="utf-8")
         try:
             _testar_playwright()
         except Exception as error:
-            if sys.stderr is not None:
-                print(f"Falha no teste do Chromium: {error}", file=sys.stderr)
-            smoke_log = os.environ.get("CORTECLOUD_SMOKE_TEST_LOG")
             if smoke_log:
                 Path(smoke_log).write_text(
                     f"{type(error).__name__}: {error}\n",
                     encoding="utf-8",
                 )
+            if sys.stderr is not None:
+                print(f"Falha no teste do Chromium: {error}", file=sys.stderr)
             raise SystemExit(1) from error
     elif args.cli:
         from src.cli import executar_cli
