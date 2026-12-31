@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import os
 import sys
+from pathlib import Path
 
 from src import __version__
 
@@ -69,6 +71,12 @@ def main() -> None:
         except Exception as error:
             if sys.stderr is not None:
                 print(f"Falha no teste do Chromium: {error}", file=sys.stderr)
+            smoke_log = os.environ.get("CORTECLOUD_SMOKE_TEST_LOG")
+            if smoke_log:
+                Path(smoke_log).write_text(
+                    f"{type(error).__name__}: {error}\n",
+                    encoding="utf-8",
+                )
             raise SystemExit(1) from error
     elif args.cli:
         from src.cli import executar_cli
