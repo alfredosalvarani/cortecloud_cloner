@@ -113,12 +113,33 @@ jobs:
           $setup = Join-Path $PWD "dist\release\CorteCloudCloner-Setup-$ver.exe"
           $installDir = Join-Path $env:RUNNER_TEMP "CorteCloudCloner-Installer-SmokeTest"
           $installLog = Join-Path $env:RUNNER_TEMP "CorteCloudCloner-Setup-SmokeTest.log"
-          & $setup /VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- "/DIR=$installDir" "/LOG=$installLog"
-          $installExitCode = $LASTEXITCODE
+          $installerArgs = @(
+            "/VERYSILENT",
+            "/SUPPRESSMSGBOXES",
+            "/NORESTART",
+            "/SP-",
+            "/DIR=`"$installDir`"",
+            "/LOG=`"$installLog`""
+          )
+          $installerProcess = Start-Process -FilePath $setup -ArgumentList $installerArgs -Wait -PassThru
+          $installExitCode = $installerProcess.ExitCode
           if ($installExitCode -ne 0) {
             if (Test-Path -LiteralPath $installLog) { Get-Content -LiteralPath $installLog -Tail 80 }
             throw "Falha ao instalar o pacote de teste (código $installExitCode)."
           }
+          $installedApp = Join-Path $installDir "CorteCloudCloner.exe"
+          if (-not (Test-Path -LiteralPath $installedApp)) {
+            if (Test-Path -LiteralPath $installLog) { Get-Content -LiteralPath $installLog -Tail 80 }
+            throw "Instalador terminou sem criar $installedApp."
+          }
+          $internalDir = Join-Path $installDir "_internal"
+          $pythonDll = Get-ChildItem -LiteralPath $internalDir -File -Filter "python*.dll" | Select-Object -First 1
+          if (-not $pythonDll) { throw "DLL do Python não encontrada em $internalDir." }
+          $browserRoot = Join-Path $installDir "_internal\playwright\driver\package\.local-browsers"
+          $headlessBrowser = Get-ChildItem -LiteralPath $browserRoot -Directory -Filter "chromium_headless_shell-*" | Select-Object -First 1
+          if (-not $headlessBrowser) { throw "Chromium headless shell não foi incluído no instalador." }
+          $browserExe = Join-Path $headlessBrowser.FullName "chrome-headless-shell-win64\chrome-headless-shell.exe"
+          if (-not (Test-Path -LiteralPath $browserExe)) { throw "Executável Chromium não encontrado: $browserExe" }
           $smokeExe = Join-Path $PWD "dist\playwright-smoke\CorteCloudCloner-SmokeTest\CorteCloudCloner-SmokeTest.exe"
           $target = Join-Path $installDir "CorteCloudCloner-SmokeTest.exe"
           Copy-Item -LiteralPath $smokeExe -Destination $target -Force
@@ -126,6 +147,18 @@ jobs:
           $exitCode = $LASTEXITCODE
           Remove-Item -LiteralPath $target -Force
           if ($exitCode -ne 0) { throw "Chromium falhou no aplicativo instalado." }
+          $smokeLog = Join-Path $env:RUNNER_TEMP "CorteCloudCloner-App-SmokeTest.log"
+          $env:CORTECLOUD_SMOKE_TEST_LOG = $smokeLog
+          try {
+            $appProcess = Start-Process -FilePath $installedApp -WorkingDirectory $installDir -ArgumentList @("--playwright-smoke-test") -Wait -PassThru
+            $appExitCode = $appProcess.ExitCode
+          } finally {
+            Remove-Item Env:\CORTECLOUD_SMOKE_TEST_LOG -ErrorAction SilentlyContinue
+          }
+          if ($appExitCode -ne 0) {
+            if (Test-Path -LiteralPath $smokeLog) { Get-Content -LiteralPath $smokeLog -Tail 40 }
+            throw "O executável GUI instalado falhou no smoke test (código $appExitCode)."
+          }
 
       - name: Salvar artefatos do build
         uses: actions/upload-artifact@v4

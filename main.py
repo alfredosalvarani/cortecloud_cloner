@@ -3,7 +3,10 @@ from __future__ import annotations
 
 import argparse
 import ctypes
+import os
 import sys
+import tempfile
+from pathlib import Path
 
 from src import __version__
 
@@ -30,6 +33,11 @@ def _testar_playwright() -> None:
                 raise RuntimeError("O teste do Chromium não foi concluído.")
         finally:
             browser.close()
+
+
+def _configurar_caminho_navegadores_playwright() -> None:
+    if getattr(sys, "frozen", False):
+        os.environ.setdefault("PLAYWRIGHT_BROWSERS_PATH", "0")
 
 
 def main() -> None:
@@ -62,13 +70,23 @@ def main() -> None:
         help="Abre o Chromium em modo headless para validar a instalação.",
     )
     args = parser.parse_args()
+    _configurar_caminho_navegadores_playwright()
 
     if args.playwright_smoke_test:
         try:
             _testar_playwright()
         except Exception as error:
+            message = f"Falha no teste do Chromium: {error}"
+            log_path = Path(
+                os.environ.get("CORTECLOUD_SMOKE_TEST_LOG")
+                or Path(tempfile.gettempdir()) / "cortecloud-playwright-smoke.log"
+            )
+            log_path.write_text(f"{type(error).__name__}: {error}\n", encoding="utf-8")
             if sys.stderr is not None:
-                print(f"Falha no teste do Chromium: {error}", file=sys.stderr)
+                try:
+                    print(message, file=sys.stderr)
+                except (OSError, ValueError):
+                    pass
             raise SystemExit(1) from error
     elif args.cli:
         from src.cli import executar_cli
